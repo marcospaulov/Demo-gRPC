@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package hello;
+
+option java_package = "io.github.marcospaulov";
+option java_multiple_files = true;
+
+message Hello {
+  string Name = 1;
+}
+
+message HelloRequest {
+  Hello hello = 1;
+}
+
+message HelloResponse {
+  string response = 1;
+}
+
+service HelloService {
+  // Unary API
+  rpc Hello (HelloRequest) returns (HelloResponse);
+}

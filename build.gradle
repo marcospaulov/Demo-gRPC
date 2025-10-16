@@ -1,0 +1,85 @@
+plugins {
+    // Seus plugins existentes
+    id 'java'
+    id 'application'
+
+    // Plugins necessários para gRPC/Protobuf
+    id 'com.google.protobuf' version '0.9.5'
+    id 'idea' // Configuração para geração de código no IntelliJ/IDEA
+}
+
+group = 'io.github.marcospaulov'
+version = '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+// -----------------------------------------------------------------------------
+// BLOCO DE CONFIGURAÇÃO DO PROTOBUF
+// Este bloco deve vir antes das 'dependencies' para configurar a geração de código.
+// -----------------------------------------------------------------------------
+protobuf {
+    protoc {
+        // Define a versão do compilador Protobuf (protoc)
+        artifact = "com.google.protobuf:protoc:3.25.3"
+    }
+    plugins {
+        grpc {
+            // Define o plugin do protoc para gerar o código Java de gRPC
+            artifact = 'io.grpc:protoc-gen-grpc-java:1.76.0'
+        }
+    }
+    generateProtoTasks {
+        all()*.plugins {
+            grpc {} // Aplica o plugin gRPC para todas as tarefas de geração
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// DEPENDÊNCIAS
+// -----------------------------------------------------------------------------
+dependencies {
+    // Dependências de Runtime gRPC
+    // O 'shaded' inclui o Netty, o transportador HTTP/2 do gRPC
+    implementation 'io.grpc:grpc-netty-shaded:1.76.0'
+    // Dependências de Protobuf (o Protobuf em si)
+    implementation 'io.grpc:grpc-protobuf:1.76.0'
+    // Dependências de Stubs (interfaces para cliente e servidor)
+    implementation 'io.grpc:grpc-stub:1.76.0'
+
+    // Opcional, mas boa prática: inclui o runtime do Protobuf.
+    // implementation 'com.google.protobuf:protobuf-java:3.25.3'
+
+    // Suas dependências de Teste existentes
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// -----------------------------------------------------------------------------
+// CONFIGURAÇÃO DE DIRETÓRIOS PARA IDE
+// Esta seção garante que o código Java gerado a partir dos arquivos .proto
+// seja reconhecido pelo Gradle e pelo IntelliJ IDEA.
+// -----------------------------------------------------------------------------
+// 1. Usa o provedor de diretório do layout do projeto para maior segurança.
+sourceSets.main.java.srcDir layout.buildDirectory.dir('generated/source')
+
+idea {
+    module {
+        // 2. A configuração do IDEA pode usar a notação de string, que é mais simples
+        generatedSourceDirs += file('build/generated/source')
+    }
+}
+
+// Configuração de Teste
+test {
+    useJUnitPlatform()
+}
+
+// Exemplo para o plugin 'application'
+application {
+    mainClass = 'io.github.marcospaulov.server.HelloServer' // Substitua pela sua classe principal
+    applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}
